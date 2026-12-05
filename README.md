@@ -1,11 +1,11 @@
-# Desk Communicators
+# Electronics Lab
 
-A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
+A personal workspace for learning electronics and embedded systems through small, repeatable experiments and hardware projects.
 
-The project is at hardware identification and USB bring-up. Two boards are reported as TTGO T-Display units. Their exact models and revisions are pending verification.
+## Projects
 
-- [Hardware inventory and identification](docs/hardware.md)
-- [Learning notes](docs/learning.md)
-- [Design decisions](docs/decisions.md)
-- [Roadmap](docs/roadmap.md)
-- [Experiment 001: USB and serial firmware](docs/experiments/001-usb-and-serial.md)
+| Project | Goal | Current stage |
+| --- | --- | --- |
+| [Desk Communicators](projects/desk-communicators/README.md) | Build two wireless desktop devices for exchanging preset messages and replies between rooms | Identify the first board and verify USB detection |
+
+Each project lives under `projects/` and starts with a README. Keep its hardware notes, decisions, experiment records, and firmware alongside it as they become relevant. Place standalone experiments that serve no single project under `experiments/` when the first one is added.
