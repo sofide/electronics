@@ -28,3 +28,5 @@ After Board A was connected, Linux enumerated a CP2104 USB-to-UART bridge at USB
 The first runtime query with mpremote could not open `/dev/ttyUSB0`. A direct open returned `Permission denied`. On the host, the device node was owned by `root:dialout` with mode `0660`, and the current account groups did not include `dialout`. The query did not reach the board.
 
 The user added the account to `dialout`. The system group database reflects the change, but the existing agent process still lacks that group. A process with the updated group credentials is needed to query the board.
+
+After the session picked up `dialout`, mpremote 1.29.0 connected to `/dev/ttyUSB0`. The runtime reported MicroPython 1.17.0, build `v1.17-231-g0892ebe09-dirty on 2021-12-12`, and machine `TTGO T-Display with ESP32`. Importing `st7789` succeeded. Importing `espnow` raised ImportError. A second command ran a RAM-only counter with 250 ms between values and returned `1`, `2`, and `3`. No files or firmware were uploaded.
