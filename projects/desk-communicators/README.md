@@ -11,6 +11,7 @@ Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execu
 - [Experiment 001: USB and the MicroPython console](docs/experiments/001-usb-and-serial.md)
 - [Experiment 002: LCD image and backlight](docs/experiments/002-display-backlight.md)
 - [Experiment 003: Built-in buttons](docs/experiments/003-built-in-buttons.md)
+- [Experiment 004: Board B bring-up](docs/experiments/004-board-b-bring-up.md)
 
 ## Host tools
 
@@ -20,3 +21,5 @@ Use uv to install the locked host dependencies and run mpremote from this direct
 uv sync --locked
 uv run --locked mpremote --version
 ```
+
+Each experiment links to its scripts and run commands. The `mpremote run` command reads a local script and executes it in the board interpreter without saving the script to the board filesystem. Connect only the target board and close any other serial console before running an experiment.

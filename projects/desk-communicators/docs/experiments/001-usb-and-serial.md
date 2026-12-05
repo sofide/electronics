@@ -17,6 +17,22 @@ On the host, use `lsusb` and inspect `/dev/serial/by-id`, `/dev/ttyUSB*`, and `/
 
 After reviewing Phase 1, use the confirmed serial port to check for a MicroPython REPL, the interactive console on the board. From the Desk Communicators project directory, run `uv run --locked mpremote connect <port> repl` on the development computer, substituting the confirmed device path for `<port>`. Record the runtime version and check whether `st7789` and `espnow` can be imported. Run a short counter from the host and check its output. If the installed firmware needs to change, review image compatibility and file preservation with the user before writing flash.
 
+## Reproduce
+
+Run from the Desk Communicators project directory. Replace `/dev/ttyUSB0` if your board has a different port.
+
+Inspect the runtime and check both module imports using [`inspect_runtime.py`](scripts/inspect_runtime.py).
+
+```sh
+uv run --locked mpremote connect /dev/ttyUSB0 run docs/experiments/scripts/inspect_runtime.py
+```
+
+Run the counter and expect 1, 2, and 3 in the terminal using [`serial_counter.py`](scripts/serial_counter.py).
+
+```sh
+uv run --locked mpremote connect /dev/ttyUSB0 run docs/experiments/scripts/serial_counter.py
+```
+
 ## Observations
 
 The initial development session could read USB metadata under sysfs and showed no USB or ACM serial device. Direct enumeration with `lsusb` failed in that session. Board connection and firmware behavior remain to be tested.
