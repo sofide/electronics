@@ -2,7 +2,7 @@
 
 A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
 
-Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execution, and the built-in display and buttons are verified. Board B bring-up is next. Board B remains to be identified.
+Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execution, and the built-in display and buttons are verified. Board B has the same model and PCB revision markings and is visible over USB. Both boards report MicroPython 1.17.0 with the display driver available. The next step is to evaluate firmware options for ESP-NOW.
 
 - [Hardware inventory and identification](docs/hardware.md)
 - [Learning notes](docs/learning.md)

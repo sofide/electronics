@@ -3,7 +3,7 @@
 | Item | Evidence | Status |
 | --- | --- | --- |
 | Board A | Fisa's previously used board, marked TTGO and V1.1 | Identified as the original ESP32 T-Display family by matching the physical evidence and references below |
-| Board B | User reports a second board of the same apparent family | Still packaged. Identify independently before two-board experiments. |
+| Board B | User reports the same physical markings as Board A. Linux identified a CP2104 bridge. | Matches the original ESP32 T-Display family, with PCB marking V1.1. USB and MicroPython console verified. |
 | Development computer | Ubuntu 26.04.1 LTS, Git 2.53.0, Python 3.14.4, pipx available | Host tools are tracked in the project lockfile |
 | 3D printer | User reports one available | Reserved for enclosure work |
 
@@ -36,6 +36,10 @@ LILYGO specifies a 1.14-inch, 240 × 135 ST7789V TFT driven by SPI and documents
 Fisa's README uses Thonny with the MicroPython ESP32 interpreter and points to the third-party `st7789_mpy` image at `firmware/T-DISPLAY/firmware.bin`. The upstream README lists that image as MicroPython 1.20.0 built with ESP-IDF 4.4.4, a native `st7789` module, and bundled fonts. Fisa's examples configure SPI bus 1 at 30 MHz, polarity 1 and phase 1. Treat that speed as part of the reference setup. The driver maintainer documents SPI speed restrictions in other builds.
 
 LILYGO's Arduino reference uses ESP32 Dev Module with PSRAM disabled and a 4 MB flash target. The vendor also lists a 16 MB variant. The exact flash capacity remains unverified. The installed firmware reports MicroPython 1.17.0 (build `v1.17-231-g0892ebe09-dirty on 2021-12-12`) and identifies the machine as TTGO T-Display with ESP32. The `st7789` import succeeded and the `espnow` import failed. See [experiment 001](experiments/001-usb-and-serial.md).
+
+## Board B observations
+
+After opening the package, the user reported the same markings as Board A: `TTGO`, `V1.1`, `19-6-28`, and `XY-CP`. With Board B connected in place of Board A, Linux reported a CP2104 USB-to-UART bridge (`10c4:ea60`) on `/dev/ttyUSB0`. The matching markings and bridge support the same board family and PCB revision. The serial query reported MicroPython 1.17.0 with the same build string as Board A, `v1.17-231-g0892ebe09-dirty on 2021-12-12`. The `st7789` import succeeded and the `espnow` import failed. The exact flash capacity remains unverified.
 
 ## References
 
