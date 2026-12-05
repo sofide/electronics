@@ -10,3 +10,11 @@
 [Espressif ESP-NOW documentation](https://docs.espressif.com/projects/arduino-esp32/en/latest/libraries/espnow.html)
 
 [Previous MicroPython experiments](https://github.com/fisadev/micropython-lilygo-ttgo-experiments/tree/458b762)
+
+## Firmware candidate for ESP-NOW
+
+Both installed MicroPython 1.17.0 images provide the native `st7789` driver and lack the `espnow` module. Evaluate an official `ESP32_GENERIC` MicroPython build on Board B first. Verify its flash capacity and save a local backup of the existing flash before replacing the firmware. Confirm the serial console and `espnow` import on Board B, then test display support separately with a MicroPython ST7789 driver that documents the original 135 × 240 T-Display. Leave Board A available as the original working reference during this evaluation.
+
+- [Official MicroPython ESP32 firmware](https://micropython.org/download/ESP32_GENERIC/)
+- [MicroPython ESP-NOW documentation](https://docs.micropython.org/en/latest/library/espnow.html)
+- [MicroPython ST7789 driver and T-Display examples](https://github.com/russhughes/st7789py_mpy)
