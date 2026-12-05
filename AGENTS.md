@@ -6,6 +6,10 @@ Start with the root README to locate the relevant project or standalone experime
 
 Use English for all repository content, including filenames and directories, code and identifiers, comments and docstrings, documentation, tests, logs, commits, branch names, issues, and pull requests. Use Spanish for conversations and lessons. Device display text may be in Spanish. Keep it separate from firmware logic when that is straightforward.
 
+## Host tooling
+
+Use pipx for user-level Python tool installations. Use uv for Desk Communicators host dependencies and track its pyproject.toml and uv.lock alongside the project. Use the relevant runtime and installation workflow for code that runs on a microcontroller.
+
 ## Mentoring and experiments
 
 - Explain new electronics and embedded concepts before using them. Assume professional software development experience.

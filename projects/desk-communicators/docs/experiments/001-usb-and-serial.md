@@ -1,8 +1,8 @@
-# Experiment 001 — USB and serial firmware
+# Experiment 001 — USB and the MicroPython console
 
 ## Goal
 
-Use Board A to distinguish USB detection, firmware build, upload, and runtime output.
+Use Board A to distinguish USB detection, serial communication, and code execution on the board. Board A is the unit previously used in the MicroPython experiments. Board B remains in its package.
 
 ## Phase 1 — Identify and observe USB
 
@@ -13,10 +13,12 @@ Use Board A to distinguish USB detection, firmware build, upload, and runtime ou
 
 On the host, use `lsusb` and inspect `/dev/serial/by-id`, `/dev/ttyUSB*`, and `/dev/ttyACM*`. If USB device nodes are unavailable to the development session, compare vendor and product IDs under `/sys/bus/usb/devices` and check `/sys/class/tty` for USB or ACM entries.
 
-## Phase 2 — Build, upload, and observe
+## Phase 2 — Inspect the installed runtime and run a script
 
-After reviewing Phase 1, choose the board target and toolchain with the user. Build a minimal program that emits a counter periodically over serial. Explain how uploading writes flash and agree on the board and port before uploading. Observe several increments, reset the board, and check whether the counter starts over.
+After reviewing Phase 1, use the confirmed serial port to check for a MicroPython REPL, the interactive console on the board. From the Desk Communicators project directory, run `uv run --locked mpremote connect <port> repl` on the development computer, substituting the confirmed device path for `<port>`. Record the runtime version and check whether `st7789` and `espnow` can be imported. Run a short counter from the host and check its output. If the installed firmware needs to change, review image compatibility and file preservation with the user before writing flash.
 
 ## Observations
 
 The initial development session could read USB metadata under sysfs and showed no USB or ACM serial device. Direct enumeration with `lsusb` failed in that session. Board connection and firmware behavior remain to be tested.
+
+The second USB baseline, before requesting the connection of Board A, exposed no `/dev/ttyUSB*` or `/dev/ttyACM*` nodes. No firmware or files have been written to the board.

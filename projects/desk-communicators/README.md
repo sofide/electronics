@@ -9,3 +9,12 @@ The project is at hardware identification and USB bring-up. Two boards are repor
 - [Design decisions](docs/decisions.md)
 - [Roadmap](docs/roadmap.md)
 - [Experiment 001: USB and serial firmware](docs/experiments/001-usb-and-serial.md)
+
+## Host tools
+
+Use uv to install the locked host dependencies and run mpremote from this directory.
+
+```sh
+uv sync --locked
+uv run --locked mpremote --version
+```

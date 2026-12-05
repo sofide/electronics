@@ -5,7 +5,7 @@ Work through one milestone at a time. Review the observed result before starting
 | Milestone | Completion criterion | Status |
 | --- | --- | --- |
 | 1. Identify Board A and observe USB | Match markings to vendor documentation and observe the device appear and disappear in Linux | In progress |
-| 2. Build, upload, and monitor | Build a minimal image and observe a periodic counter restart after resetting Board A | Planned |
+| 2. Confirm MicroPython and run a script | Identify the installed runtime, run a short counter on Board A, and observe its serial output | Planned |
 | 3. Display and buttons | Render a short message and register individual button presses using verified board documentation | Planned |
 | 4. Bring up Board B and test wireless | Verify Board B and exchange test packets in both directions | Planned |
 | 5. Send preset messages and replies | Both devices can select, send, receive, and answer messages. Verify from the intended rooms. | Planned |

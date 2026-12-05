@@ -1,0 +1,12 @@
+[project]
+name = "desk-communicators"
+version = "0.1.0"
+description = "Host tools for the Desk Communicators project"
+requires-python = ">=3.11"
+dependencies = []
+
+[dependency-groups]
+dev = ["mpremote"]
+
+[tool.uv]
+package = false
