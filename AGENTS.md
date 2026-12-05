@@ -12,7 +12,7 @@ Use pipx for user-level Python tool installations. Use uv for Desk Communicators
 
 ## Public repository
 
-This repository is public so experiments can be shared. Treat tracked files and Git history as publicly visible, including device logs, screenshots, photos, and configuration examples. Use placeholders or redact sensitive values when documenting an experiment.
+This repository is public so experiments can be shared. Treat tracked files and Git history as publicly visible, including device logs, screenshots, photos, and configuration examples. When documenting an experiment, redact sensitive values such as personal details, private network identifiers, and device identifiers unique to a physical unit. Use placeholders where needed.
 
 ## Mentoring and experiments
 
