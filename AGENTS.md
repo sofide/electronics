@@ -14,8 +14,6 @@ Use pipx for user-level Python tool installations. Use uv for Desk Communicators
 
 This repository is public so experiments can be shared. Treat tracked files and Git history as publicly visible, including device logs, screenshots, photos, and configuration examples. Before committing, review the staged changes for sensitive information such as personal details, private network identifiers, and device identifiers unique to a physical unit. Use placeholders or redact sensitive values when documenting an experiment.
 
-Keep passwords, tokens, API keys, private keys, and other credentials out of Git under any repository visibility.
-
 ## Mentoring and experiments
 
 - Explain new electronics and embedded concepts before using them. Assume professional software development experience.
