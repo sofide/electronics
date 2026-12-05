@@ -19,4 +19,4 @@ Both original MicroPython 1.17.0 images provide the native `st7789` driver and l
 - [MicroPython ESP-NOW documentation](https://docs.micropython.org/en/latest/library/espnow.html)
 - [MicroPython ST7789 driver and T-Display examples](https://github.com/russhughes/st7789py_mpy)
 
-Board B booted the official MicroPython 1.29.0 image and imported `espnow`. The display driver evaluation is pending. See [experiment 006](experiments/006-board-b-espnow-firmware.md).
+Board B booted the official MicroPython 1.29.0 image and imported `espnow`. The `st7789py` driver displayed text on the same firmware when mounted over USB. See [experiment 006](experiments/006-board-b-espnow-firmware.md) and [experiment 007](experiments/007-board-b-display-driver.md).

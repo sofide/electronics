@@ -2,7 +2,7 @@
 
 A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
 
-Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execution, and the built-in display and buttons are verified. Board B has the same model and PCB revision markings and is visible over USB. Board A retains its original MicroPython 1.17.0 and display driver. Board B has a verified backup of its original 4 MiB flash and now runs official MicroPython 1.29.0 with ESP-NOW. The next step is to verify display support on Board B.
+Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execution, and the built-in display and buttons are verified. Board B has the same model and PCB revision markings and is visible over USB. Board A retains its original MicroPython 1.17.0 and display driver. Board B has a verified backup of its original 4 MiB flash and now runs official MicroPython 1.29.0 with ESP-NOW. Board B also displays text with the `st7789py` driver mounted over USB. The next step is to prepare Board A for an ESP-NOW exchange.
 
 - [Hardware inventory and identification](docs/hardware.md)
 - [Learning notes](docs/learning.md)
@@ -14,6 +14,7 @@ Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execu
 - [Experiment 004: Board B bring-up](docs/experiments/004-board-b-bring-up.md)
 - [Experiment 005: Board B flash backup](docs/experiments/005-board-b-flash-backup.md)
 - [Experiment 006: Board B firmware with ESP-NOW](docs/experiments/006-board-b-espnow-firmware.md)
+- [Experiment 007: Display driver on official MicroPython](docs/experiments/007-board-b-display-driver.md)
 
 ## Host tools
 
