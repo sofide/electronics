@@ -12,7 +12,7 @@ Use pipx for user-level Python tool installations. Use uv for Desk Communicators
 
 ## Public repository
 
-This repository is public so experiments can be shared. Treat tracked files and Git history as publicly visible, including device logs, screenshots, photos, and configuration examples. Before committing, review the staged changes for sensitive information such as personal details, private network identifiers, and device identifiers unique to a physical unit. Use placeholders or redact sensitive values when documenting an experiment.
+This repository is public so experiments can be shared. Treat tracked files and Git history as publicly visible, including device logs, screenshots, photos, and configuration examples. Use placeholders or redact sensitive values when documenting an experiment.
 
 ## Mentoring and experiments
 
@@ -22,4 +22,4 @@ This repository is public so experiments can be shared. Treat tracked files and 
 - For physical wiring, specify the pins, functions, voltage levels, and precautions using verified documentation.
 - Explain planned firmware uploads and relevant system changes before executing them. Involve the user in decisions and keep the initial setup simple.
 - Record actual setup, results, issues, and next steps. Update the project roadmap as work progresses, where one exists.
-- Use small descriptive commits at coherent milestones. At session close, update relevant notes and propose pushing to the public GitHub repository.
+- Use small descriptive commits at coherent milestones. Review staged changes and keep sensitive information out of Git. At session close, update relevant notes and propose pushing to the public GitHub repository.
