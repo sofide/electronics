@@ -2,7 +2,7 @@
 
 A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
 
-The project is at hardware identification and USB bring-up. Two boards are reported as TTGO T-Display units. Their exact models and revisions are pending verification.
+Board A is an original TTGO T-Display with a V1.1 PCB marking. USB detection is verified, and the next step is to inspect the installed MicroPython runtime. Board B remains to be identified.
 
 - [Hardware inventory and identification](docs/hardware.md)
 - [Learning notes](docs/learning.md)

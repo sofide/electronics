@@ -2,14 +2,45 @@
 
 | Item | Evidence | Status |
 | --- | --- | --- |
-| Board A | User reports a TTGO T-Display board with a built-in screen and buttons | Model and PCB revision pending |
-| Board B | User reports a second board of the same apparent family | Identify independently before two-board experiments |
-| Development computer | Ubuntu 26.04.1 LTS, Git 2.53.0, Python 3.14.4, pipx available | PlatformIO, Arduino CLI, and esptool were not found on PATH during the initial check |
+| Board A | Fisa's previously used board, marked TTGO and V1.1 | Identified as the original ESP32 T-Display family by matching the physical evidence and references below |
+| Board B | User reports a second board of the same apparent family | Still packaged. Identify independently before two-board experiments. |
+| Development computer | Ubuntu 26.04.1 LTS, Git 2.53.0, Python 3.14.4, pipx available | Host tools are tracked in the project lockfile |
 | 3D printer | User reports one available | Reserved for enclosure work |
 
-For each board, record the front and rear markings, module markings if visible, and USB vendor and product IDs. Match the board layout and PCB revision to the manufacturer's documentation. A USB identifier may describe a USB-to-serial bridge, so use it together with visual evidence. If the revision remains ambiguous, record that explicitly.
+## Board A physical observations
 
-The controller, display interface, pin assignments, and pin voltage limits for the physical units are pending verification.
+The user inspected the board and reported the front marking `TTGO` and PCB markings `V1.1`, `19-6-28`, and `XY-CP`. The board has a USB-C connector, a built-in TFT display, two front push buttons, one side push button, a two-pin battery connector, and unsoldered GPIO header positions.
 
-- [LILYGO T-Display documentation](https://wiki.lilygo.cc/products/t-display-series/t-display/)
-- [LILYGO T-Display-S3 documentation](https://wiki.lilygo.cc/products/t-display-series/t-display-s3/)
+Linux observed a Silicon Labs CP2104 USB-to-UART bridge (`10c4:ea60`), exposed as `/dev/ttyUSB0` during [experiment 001](experiments/001-usb-and-serial.md). The USB ID identifies the bridge. The product identification also uses the physical layout and the prior experiment code.
+
+## Board A identification and documented pin assignments
+
+The markings and layout match the original LILYGO TTGO T-Display family built around the ESP32. The user read the PCB revision directly from the board. The vendor calls its linked schematic V1.0, so the table records the original-family assignments and the subset corroborated by Fisa's experiments on this board. Confirm the labels on the physical headers before external wiring.
+
+| Function | ESP32 pin | Evidence |
+| --- | --- | --- |
+| TFT SPI data to display (MOSI) | GPIO19 | LILYGO and Fisa |
+| TFT SPI clock (SCK) | GPIO18 | LILYGO and Fisa |
+| TFT chip select (CS) | GPIO5 | LILYGO and Fisa |
+| TFT data/command (DC) | GPIO16 | LILYGO and Fisa |
+| TFT reset (RST) | GPIO23 | LILYGO and Fisa |
+| TFT backlight (BL) | GPIO4 | LILYGO and Fisa |
+| Front button inputs | GPIO0 and GPIO35 | LILYGO and Fisa agree on the pair. Fisa's code reads both as active-low. Vendor sources differ on numbering. |
+| I2C SDA and SCL | GPIO21 and GPIO22 | LILYGO reference |
+| Battery sense and sense enable | GPIO34 and GPIO14, respectively | LILYGO reference |
+
+LILYGO specifies a 1.14-inch, 240 × 135 ST7789V TFT driven by SPI and documents the full breakout in its pin diagram. Fisa's setup uses the `st7789` driver with dimensions 135 × 240 before rotation. The side button function was not tested on this unit.
+
+## Firmware reference and verification status
+
+Fisa's README uses Thonny with the MicroPython ESP32 interpreter and points to the third-party `st7789_mpy` image at `firmware/T-DISPLAY/firmware.bin`. The upstream README lists that image as MicroPython 1.20.0 built with ESP-IDF 4.4.4, a native `st7789` module, and bundled fonts. Fisa's examples configure SPI bus 1 at 30 MHz, polarity 1 and phase 1. Treat that speed as part of the reference setup. The driver maintainer documents SPI speed restrictions in other builds.
+
+LILYGO's Arduino reference uses ESP32 Dev Module with PSRAM disabled and a 4 MB flash target. The vendor also lists a 16 MB variant. The exact flash capacity, installed firmware version, and availability of `st7789` and `espnow` on this physical board are pending verification. The next step is to inspect the existing interpreter over serial.
+
+## References
+
+- [LILYGO product specifications, pin diagram, and schematic link](https://wiki.lilygo.cc/products/t-display-series/t-display/)
+- [LILYGO original TTGO T-Display repository and pin table](https://github.com/Xinyuan-LilyGO/TTGO-T-Display#pinout)
+- [Fisa's setup instructions](https://github.com/fisadev/micropython-lilygo-ttgo-experiments/blob/458b762/README.md)
+- [Fisa's display and button configuration](https://github.com/fisadev/micropython-lilygo-ttgo-experiments/blob/458b762/ejemplos/cosas_basicas.py)
+- [st7789_mpy firmware reference](https://github.com/russhughes/st7789_mpy#pre-compiled-firmware-files)

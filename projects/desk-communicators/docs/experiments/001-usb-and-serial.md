@@ -22,3 +22,9 @@ After reviewing Phase 1, use the confirmed serial port to check for a MicroPytho
 The initial development session could read USB metadata under sysfs and showed no USB or ACM serial device. Direct enumeration with `lsusb` failed in that session. Board connection and firmware behavior remain to be tested.
 
 The second USB baseline, before requesting the connection of Board A, exposed no `/dev/ttyUSB*` or `/dev/ttyACM*` nodes. No firmware or files have been written to the board.
+
+After Board A was connected, Linux enumerated a CP2104 USB-to-UART bridge at USB ID `10c4:ea60` and bound it to the `cp210x` driver. The host exposed `/dev/ttyUSB0` with group `dialout`. These observations identify the bridge and serial port. After unplugging Board A, the user confirmed that both the USB entry and the serial device disappeared. A follow-up sysfs check also found neither the bridge nor the serial device. On reconnection, Linux again reported ttyUSB0 in sysfs. The user supplied the PCB markings, and the identification and pin references are recorded in [Hardware](../hardware.md). REPL access remains to be checked.
+
+The first runtime query with mpremote could not open `/dev/ttyUSB0`. A direct open returned `Permission denied`. On the host, the device node was owned by `root:dialout` with mode `0660`, and the current account groups did not include `dialout`. The query did not reach the board.
+
+The user added the account to `dialout`. The system group database reflects the change, but the existing agent process still lacks that group. A process with the updated group credentials is needed to query the board.
