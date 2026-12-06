@@ -282,25 +282,28 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
         sleep_ms(10)
 
 
-peer = unhexlify(peer_hex)
-display = tft_config.config(tft_config.WIDE)
-station = network.WLAN(network.WLAN.IF_STA)
-station.active(True)
-station.config(channel=6)
-radio = espnow.ESPNow()
-radio.active(True)
-try:
-    radio.add_peer(peer, channel=6)
-    run(
-        display,
-        radio,
-        peer,
+def start(peer_hex, peer_name=None, top_gpio=None, flash_incoming=False, timed_rows=False, readable_pulses=False):
+    peer = unhexlify(peer_hex)
+    display = tft_config.config(tft_config.WIDE)
+    station = network.WLAN(network.WLAN.IF_STA)
+    station.active(True)
+    station.config(channel=6)
+    radio = espnow.ESPNow()
+    radio.active(True)
+    try:
+        radio.add_peer(peer, channel=6)
+        run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, readable_pulses)
+    finally:
+        radio.active(False)
+        station.active(False)
+
+
+if "peer_hex" in globals():
+    start(
+        peer_hex,
         globals().get("peer_name"),
         globals().get("top_gpio"),
         globals().get("flash_incoming", False),
         globals().get("timed_rows", False),
         globals().get("readable_pulses", False),
     )
-finally:
-    radio.active(False)
-    station.active(False)

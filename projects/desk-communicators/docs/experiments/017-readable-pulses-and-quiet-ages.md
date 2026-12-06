@@ -26,4 +26,4 @@ Both boards booted the variant. Board B sent Yo atiendo, and Board A received it
 
 ## Action strip color
 
-The action strip uses a dark blue-gray background (RGB 38, 53, 62) with the existing green check and red minus. Both boards initialized the demo with this palette. Visual feedback on the new palette is pending.
+The action strip uses a dark blue-gray background (RGB 38, 53, 62) with the existing green check and red minus. Both boards initialized the demo with this palette. The user liked the softer palette on the physical boards.
