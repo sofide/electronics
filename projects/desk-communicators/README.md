@@ -2,7 +2,7 @@
 
 A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
 
-Both original TTGO T-Display boards have the V1.1 PCB marking and now run official MicroPython 1.29.0 with ESP-NOW. Their original 4 MiB flash images are backed up. Board B displays text with the `st7789py` driver mounted over USB. Both boards exchange ESP-NOW messages and can toggle their displays together from a front button on either unit. The demo runs from the host.
+Both original TTGO T-Display boards have the V1.1 PCB marking and now run official MicroPython 1.29.0 with ESP-NOW. Their original 4 MiB flash images are backed up. Board B displays text with the `st7789py` driver mounted over USB. Both boards exchange ESP-NOW messages and can toggle their displays together from a front button on either unit. The direct-notice prototype offers Timbre and Almuerzo with two preset notices each. Both demos run from the host.
 
 - [Hardware inventory and identification](docs/hardware.md)
 - [Learning notes](docs/learning.md)
@@ -20,6 +20,7 @@ Both original TTGO T-Display boards have the V1.1 PCB marking and now run offici
 - [Experiment 010: Board A firmware with ESP-NOW](docs/experiments/010-board-a-espnow-firmware.md)
 - [Experiment 011: First ESP-NOW packet](docs/experiments/011-first-espnow-packet.md)
 - [Experiment 012: Synchronize two displays with the front buttons](docs/experiments/012-synced-displays.md)
+- [Experiment 013: Direct notices](docs/experiments/013-direct-notices.md)
 
 ## Host tools
 
