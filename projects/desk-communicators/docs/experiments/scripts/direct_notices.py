@@ -101,7 +101,9 @@ def age_label(now, timestamp):
     return "Hace %d h" % (minutes // 60)
 
 
-def notice_background(notice_id, is_latest):
+def notice_background(notice_id, is_latest, failed=False):
+    if failed:
+        return lcd.color565(138, 204, 232)
     if notice_id is None:
         return lcd.color565(27, 36, 43)
     if notice_id % 2 == 0:
@@ -109,11 +111,11 @@ def notice_background(notice_id, is_latest):
     return lcd.color565(152, 31, 46) if is_latest else lcd.color565(77, 44, 50)
 
 
-def draw_age(display, row, age, background):
+def draw_age(display, row, age, background, foreground):
     y = 31 + 54 * row
     display.fill_rect(97, y, 96, 16, background)
     if age:
-        display.text(font, age, 193 - 8 * len(age), y, lcd.WHITE, background)
+        display.text(font, age, 193 - 8 * len(age), y, foreground, background)
 
 
 def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed):
@@ -122,16 +124,20 @@ def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, sen
 
     for row, (name, notice_id, age) in enumerate(zip((peer_name, "Yo"), (received, sent), ages)):
         y = 26 + 54 * row
-        background = notice_background(notice_id, row == latest)
+        failed = row == 1 and send_failed
+        background = notice_background(notice_id, row == latest, failed)
+        foreground = lcd.BLACK if failed else lcd.WHITE
         display.fill_rect(4, y, 194, 50, background)
-        display.text(font, name, 9, y + 5, lcd.WHITE, background)
-        if row == 1 and send_failed:
-            display.text(font, "!", 37, y + 5, lcd.WHITE, background)
-        draw_age(display, row, age, background)
+        display.text(font, name, 9, y + 3, foreground, background)
+        draw_age(display, row, age, background, foreground)
         message = "Sin avisos" if notice_id is None else NOTICES[notice_id][0]
-        if notice_id is not None:
-            draw_mark(display, 10, y + 34, notice_id % 2 == 0)
-        display.text(font, message, 26, y + 26, lcd.WHITE, background)
+        if failed:
+            display.text(font, "No se pudo enviar", 9, y + 18, foreground, background)
+            display.text(font, message, 9, y + 34, foreground, background)
+        else:
+            if notice_id is not None:
+                draw_mark(display, 10, y + 34, notice_id % 2 == 0)
+            display.text(font, message, 26, y + 26, foreground, background)
 
     draw_rail(display)
 
@@ -230,7 +236,7 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
             notice_id = 2 * topic
             status, notice = send_notice(radio, peer, notice_id)
             send_failed = status != "Enviado"
-            if not send_failed:
+            if timed_rows or not send_failed:
                 sent = notice_id
                 sent_at = ticks_ms()
                 latest = 1
@@ -239,7 +245,7 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
             notice_id = 2 * topic + 1
             status, notice = send_notice(radio, peer, notice_id)
             send_failed = status != "Enviado"
-            if not send_failed:
+            if timed_rows or not send_failed:
                 sent = notice_id
                 sent_at = ticks_ms()
                 latest = 1
@@ -277,8 +283,10 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
         elif timed_rows and alert_started is None and ages != previous_ages:
             for row, notice_id in enumerate((received, sent)):
                 if ages[row] != previous_ages[row]:
-                    background = notice_background(notice_id, row == latest)
-                    draw_age(display, row, ages[row], background)
+                    failed = row == 1 and send_failed
+                    background = notice_background(notice_id, row == latest, failed)
+                    foreground = lcd.BLACK if failed else lcd.WHITE
+                    draw_age(display, row, ages[row], background, foreground)
         sleep_ms(10)
 
 
