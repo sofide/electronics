@@ -2,7 +2,7 @@
 
 A learning project to build two wireless desktop devices for sending preset messages and replies between rooms. Each device will be able to send and receive. The initial prototypes will use USB power and the boards' built-in controls.
 
-Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execution, and the built-in display and buttons are verified. Board B has the same model and PCB revision markings and is visible over USB. Board A retains its original MicroPython 1.17.0 and display driver. Board B has a verified backup of its original 4 MiB flash and now runs official MicroPython 1.29.0 with ESP-NOW. Board B also displays text with the `st7789py` driver mounted over USB. Board A booted the Matrix example, and its startup script was preserved outside Git. Board A has a verified full flash backup. The next step is to install the ESP-NOW-capable firmware on Board A.
+Both original TTGO T-Display boards have the V1.1 PCB marking and now run official MicroPython 1.29.0 with ESP-NOW. Their original 4 MiB flash images are backed up. Board B displays text with the `st7789py` driver mounted over USB. The next experiment is to exchange an ESP-NOW test packet.
 
 - [Hardware inventory and identification](docs/hardware.md)
 - [Learning notes](docs/learning.md)
@@ -17,6 +17,7 @@ Board A is an original TTGO T-Display with a V1.1 PCB marking. USB, serial execu
 - [Experiment 007: Display driver on official MicroPython](docs/experiments/007-board-b-display-driver.md)
 - [Experiment 008: Board A startup script](docs/experiments/008-board-a-startup-script.md)
 - [Experiment 009: Board A flash backup](docs/experiments/009-board-a-flash-backup.md)
+- [Experiment 010: Board A firmware with ESP-NOW](docs/experiments/010-board-a-espnow-firmware.md)
 
 ## Host tools
 
