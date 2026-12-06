@@ -17,6 +17,8 @@ NOTICES = (
 )
 DEBOUNCE_MS = 35
 HOLD_MS = 650
+ALERT_PHASE_MS = 750
+ALERT_PHASES = 4
 PACKET_PREFIX = b"desk-notice:"
 
 
@@ -84,6 +86,15 @@ def draw_rows(display, topic, peer_name, received, sent, send_failed):
         draw_mark(display, 212, y + 31, positive, large=True)
 
 
+def draw_incoming_alert(display, peer_name, notice_id):
+    positive = notice_id % 2 == 0
+    background = lcd.color565(18, 103, 52) if positive else lcd.color565(152, 31, 46)
+    display.fill(background)
+    for text, y in ((peer_name, 35), (NOTICES[notice_id][0], 66)):
+        x = (240 - 8 * len(text)) // 2
+        display.text(font, text, x, y, lcd.WHITE, background)
+
+
 def choose_buttons(display, buttons):
     display.fill(lcd.BLACK)
     display.text(font, "Toca el boton de arriba", 8, 48, lcd.WHITE, lcd.BLACK)
@@ -110,12 +121,15 @@ def send_notice(radio, peer, notice_id):
     return "Sin confirmacion", text
 
 
-def run(display, radio, peer, peer_name):
+def run(display, radio, peer, peer_name, top_gpio, flash_incoming):
     buttons = Button(0), Button(35)
-    if peer_name:
+    if peer_name and top_gpio == 35:
+        buttons = buttons[1], buttons[0]
+    elif peer_name and top_gpio is None:
         buttons = choose_buttons(display, buttons)
     received = sent = None
     send_failed = False
+    alert_started = alert_phase = None
     topic = 0
     status, notice = "Avisos", "Sin avisos aun"
     left_started = None
@@ -138,6 +152,9 @@ def run(display, radio, peer, peer_name):
             notice, _ = NOTICES[received]
             status = "Recibido"
             print("Received:", notice)
+            if peer_name and flash_incoming:
+                alert_started = ticks_ms()
+                alert_phase = None
             redraw = True
 
         now = ticks_ms()
@@ -166,8 +183,19 @@ def run(display, radio, peer, peer_name):
                 sent = notice_id
             redraw = True
 
+        if alert_started is not None:
+            phase = ticks_diff(now, alert_started) // ALERT_PHASE_MS
+            if phase != alert_phase:
+                alert_phase = phase
+                redraw = True
+            if phase >= ALERT_PHASES:
+                alert_started = None
+                print("Alert complete")
+
         if redraw:
-            if peer_name:
+            if alert_started is not None and alert_phase % 2 == 0:
+                draw_incoming_alert(display, peer_name, received)
+            elif peer_name:
                 draw_rows(display, topic, peer_name, received, sent, send_failed)
             else:
                 draw(display, topic, status, notice)
@@ -183,7 +211,14 @@ radio = espnow.ESPNow()
 radio.active(True)
 try:
     radio.add_peer(peer, channel=6)
-    run(display, radio, peer, globals().get("peer_name"))
+    run(
+        display,
+        radio,
+        peer,
+        globals().get("peer_name"),
+        globals().get("top_gpio"),
+        globals().get("flash_incoming", False),
+    )
 finally:
     radio.active(False)
     station.active(False)

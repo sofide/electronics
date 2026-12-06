@@ -17,4 +17,4 @@ When each display asks, tap its physical upper button. The script uses that inpu
 
 ## Result
 
-Both boards reached the upper-button calibration prompt. A host check verified the drawing bounds for all combinations of two topics and the empty or populated notice rows. Physical button orientation and notice delivery in this layout are pending confirmation.
+Both boards reached the upper-button calibration prompt. A host check verified the drawing bounds for all combinations of two topics and the empty or populated notice rows. The user liked the rows layout. Both boards reported GPIO35 as the upper button. The serial logs confirmed delivery from Board A to Board B of Yo atiendo, Ya puedo comer, and Me demoro.
