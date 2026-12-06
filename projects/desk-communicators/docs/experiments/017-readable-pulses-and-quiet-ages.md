@@ -23,3 +23,7 @@ Leave a row alone for one minute. The age should change from Ahora to Hace 1 min
 Host checks verified the text positions and inverted colors for all four notice types and the bounds of both age fields.
 
 Both boards booted the variant. Board B sent Yo atiendo, and Board A received it and reported Alert complete. The user confirmed on the physical display that the minute transition worked and was much subtler than the previous full-screen redraw. Visual feedback on the revised pulse sequence is pending.
+
+## Action strip color
+
+The action strip uses a dark blue-gray background (RGB 38, 53, 62) with the existing green check and red minus. Both boards initialized the demo with this palette. Visual feedback on the new palette is pending.

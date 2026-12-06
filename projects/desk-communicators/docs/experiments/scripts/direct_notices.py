@@ -67,7 +67,7 @@ def draw_mark(display, x, y, positive, large=False):
 
 def draw_rail(display):
     for y, positive in ((4, True), (69, False)):
-        display.fill_rect(203, y, 33, 62, lcd.BLUE)
+        display.fill_rect(203, y, 33, 62, lcd.color565(38, 53, 62))
         draw_mark(display, 212, y + 31, positive, large=True)
 
 
