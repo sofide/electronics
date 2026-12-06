@@ -23,6 +23,7 @@ Both original TTGO T-Display boards have the V1.1 PCB marking and now run offici
 - [Experiment 013: Direct notices](docs/experiments/013-direct-notices.md)
 - [Experiment 014: Separate sender rows and button icons](docs/experiments/014-notice-rows.md)
 - [Experiment 015: Full-screen incoming alert](docs/experiments/015-incoming-full-screen-alert.md)
+- [Experiment 016: Colored rows and white pulses](docs/experiments/016-colored-rows-and-white-pulses.md)
 
 ## Host tools
 
