@@ -101,41 +101,49 @@ def age_label(now, timestamp):
     return "Hace %d h" % (minutes // 60)
 
 
+def notice_background(notice_id, is_latest):
+    if notice_id is None:
+        return lcd.color565(27, 36, 43)
+    if notice_id % 2 == 0:
+        return lcd.color565(18, 103, 52) if is_latest else lcd.color565(38, 64, 51)
+    return lcd.color565(152, 31, 46) if is_latest else lcd.color565(77, 44, 50)
+
+
+def draw_age(display, row, age, background):
+    y = 31 + 54 * row
+    display.fill_rect(97, y, 96, 16, background)
+    if age:
+        display.text(font, age, 193 - 8 * len(age), y, lcd.WHITE, background)
+
+
 def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed):
     display.fill(lcd.BLACK)
     display.text(font, "Enviar: " + TOPICS[topic], 8, 5, lcd.CYAN, lcd.BLACK)
 
     for row, (name, notice_id, age) in enumerate(zip((peer_name, "Yo"), (received, sent), ages)):
         y = 26 + 54 * row
-        positive = notice_id is not None and notice_id % 2 == 0
-        if notice_id is None:
-            background = lcd.color565(27, 36, 43)
-        elif positive:
-            background = lcd.color565(18, 103, 52) if row == latest else lcd.color565(38, 64, 51)
-        else:
-            background = lcd.color565(152, 31, 46) if row == latest else lcd.color565(77, 44, 50)
-
+        background = notice_background(notice_id, row == latest)
         display.fill_rect(4, y, 194, 50, background)
         display.text(font, name, 9, y + 5, lcd.WHITE, background)
         if row == 1 and send_failed:
             display.text(font, "!", 37, y + 5, lcd.WHITE, background)
-        if age:
-            display.text(font, age, 193 - 8 * len(age), y + 5, lcd.WHITE, background)
+        draw_age(display, row, age, background)
         message = "Sin avisos" if notice_id is None else NOTICES[notice_id][0]
         if notice_id is not None:
-            draw_mark(display, 10, y + 34, positive)
+            draw_mark(display, 10, y + 34, notice_id % 2 == 0)
         display.text(font, message, 26, y + 26, lcd.WHITE, background)
 
     draw_rail(display)
 
 
-def draw_incoming_alert(display, peer_name, notice_id):
+def draw_incoming_alert(display, peer_name, notice_id, white_background=False):
     positive = notice_id % 2 == 0
-    background = lcd.color565(18, 103, 52) if positive else lcd.color565(152, 31, 46)
+    color = lcd.color565(18, 103, 52) if positive else lcd.color565(152, 31, 46)
+    foreground, background = (color, lcd.WHITE) if white_background else (lcd.WHITE, color)
     display.fill(background)
     for text, y in ((peer_name, 35), (NOTICES[notice_id][0], 66)):
         x = (240 - 8 * len(text)) // 2
-        display.text(font, text, x, y, lcd.WHITE, background)
+        display.text(font, text, x, y, foreground, background)
 
 
 def choose_buttons(display, buttons):
@@ -164,7 +172,7 @@ def send_notice(radio, peer, notice_id):
     return "Sin confirmacion", text
 
 
-def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows):
+def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, readable_pulses):
     buttons = Button(0), Button(35)
     if peer_name and top_gpio == 35:
         buttons = buttons[1], buttons[0]
@@ -175,6 +183,7 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows):
     ages = ("", "")
     send_failed = False
     alert_started = alert_phase = None
+    phase_ms, phase_count = (500, 8) if readable_pulses else (ALERT_PHASE_MS, ALERT_PHASES)
     topic = 0
     status, notice = "Avisos", "Sin avisos aun"
     left_started = None
@@ -236,24 +245,22 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows):
                 latest = 1
             redraw = True
 
+        previous_ages = ages
         if timed_rows:
             clock = ticks_ms()
-            new_ages = age_label(clock, received_at), age_label(clock, sent_at)
-            if new_ages != ages:
-                ages = new_ages
-                redraw = True
+            ages = age_label(clock, received_at), age_label(clock, sent_at)
 
         if alert_started is not None:
-            phase = ticks_diff(now, alert_started) // ALERT_PHASE_MS
+            phase = ticks_diff(now, alert_started) // phase_ms
             if phase != alert_phase:
                 alert_phase = phase
                 redraw = True
-                if timed_rows and phase < ALERT_PHASES:
-                    if phase % 2 == 0:
-                        draw_incoming_alert(display, peer_name, received)
+                if timed_rows and phase < phase_count:
+                    if phase % 2 == 0 or readable_pulses:
+                        draw_incoming_alert(display, peer_name, received, white_background=phase % 2 == 1)
                     else:
                         display.fill(lcd.WHITE)
-            if phase >= ALERT_PHASES:
+            if phase >= phase_count:
                 alert_started = None
                 print("Alert complete")
 
@@ -267,6 +274,11 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows):
                 draw_rows(display, topic, peer_name, received, sent, send_failed)
             else:
                 draw(display, topic, status, notice)
+        elif timed_rows and alert_started is None and ages != previous_ages:
+            for row, notice_id in enumerate((received, sent)):
+                if ages[row] != previous_ages[row]:
+                    background = notice_background(notice_id, row == latest)
+                    draw_age(display, row, ages[row], background)
         sleep_ms(10)
 
 
@@ -287,6 +299,7 @@ try:
         globals().get("top_gpio"),
         globals().get("flash_incoming", False),
         globals().get("timed_rows", False),
+        globals().get("readable_pulses", False),
     )
 finally:
     radio.active(False)
