@@ -25,3 +25,5 @@ The [script](scripts/direct_notices.py) uses channel 6 and draws the latest noti
 ## Result
 
 Both boards started on Timbre. The serial logs showed `Yo atiendo` sent and received in both directions. Board B also sent `No puedo atender`, changed its topic to Almuerzo with a hold, and then sent `Ya puedo comer`. Board A reported receiving both notices. The test was launched from the host with the driver mounted over USB.
+
+The user confirmed that the prototype worked on the physical boards. The next experiment is to make it start on power-up and try it from the intended rooms.
