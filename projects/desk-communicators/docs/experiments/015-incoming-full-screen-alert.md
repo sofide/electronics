@@ -18,4 +18,4 @@ Send a positive and a negative notice, then switch roles. The receiver should sh
 
 ## Result
 
-Both boards entered the Timbre screen. Board B sent Yo atiendo and No puedo atender. Board A received both notices and logged the completion of each alert sequence. The visible timing and colors are pending user feedback.
+Both boards entered the Timbre screen. Board B sent Yo atiendo and No puedo atender. Board A received both notices and logged the completion of each alert sequence. The user tried the alert on the physical boards and liked the result.
