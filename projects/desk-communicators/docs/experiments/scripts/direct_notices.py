@@ -53,6 +53,52 @@ def draw(display, topic, status, notice):
             display.text(font, line, text_x, 91 + 16 * row, lcd.WHITE, lcd.BLUE)
 
 
+def draw_mark(display, x, y, positive, large=False):
+    color = lcd.GREEN if positive else lcd.RED
+    size = 14 if large else 8
+    if positive:
+        display.line(x, y, x + size // 3, y + size // 3, color)
+        display.line(x + size // 3, y + size // 3, x + size, y - size // 2, color)
+    else:
+        display.fill_rect(x, y, size, 2, color)
+
+
+def draw_rows(display, topic, peer_name, received, sent, send_failed):
+    display.fill(lcd.BLACK)
+    display.text(font, "Enviar: " + TOPICS[topic], 8, 5, lcd.CYAN, lcd.BLACK)
+
+    for label, notice_id, y in ((peer_name, received, 28), ("Yo", sent, 81)):
+        display.hline(8, y - 5, 184, lcd.WHITE)
+        display.text(font, label, 8, y, lcd.CYAN, lcd.BLACK)
+        if notice_id is None:
+            display.text(font, "Sin avisos", 24, y + 21, lcd.WHITE, lcd.BLACK)
+        else:
+            draw_mark(display, 8, y + 29, notice_id % 2 == 0)
+            display.text(font, NOTICES[notice_id][0], 24, y + 21, lcd.WHITE, lcd.BLACK)
+
+    if send_failed:
+        display.text(font, "Sin confirmacion", 48, 81, lcd.RED, lcd.BLACK)
+
+    for y, positive in ((4, True), (69, False)):
+        display.fill_rect(203, y, 33, 62, lcd.BLUE)
+        draw_mark(display, 212, y + 31, positive, large=True)
+
+
+def choose_buttons(display, buttons):
+    display.fill(lcd.BLACK)
+    display.text(font, "Toca el boton de arriba", 8, 48, lcd.WHITE, lcd.BLACK)
+    print("Calibrate: press the upper button")
+    while True:
+        now = ticks_ms()
+        for index, button in enumerate(buttons):
+            if button.update(now) is True:
+                while button.update(ticks_ms()) is not False:
+                    sleep_ms(10)
+                print("Upper GPIO:", (0, 35)[index])
+                return buttons[index], buttons[1 - index]
+        sleep_ms(10)
+
+
 def send_notice(radio, peer, notice_id):
     text, _ = NOTICES[notice_id]
     packet = PACKET_PREFIX + bytes((notice_id,))
@@ -64,12 +110,19 @@ def send_notice(radio, peer, notice_id):
     return "Sin confirmacion", text
 
 
-def run(display, radio, peer):
+def run(display, radio, peer, peer_name):
     buttons = Button(0), Button(35)
+    if peer_name:
+        buttons = choose_buttons(display, buttons)
+    received = sent = None
+    send_failed = False
     topic = 0
     status, notice = "Avisos", "Sin avisos aun"
     left_started = None
-    draw(display, topic, status, notice)
+    if peer_name:
+        draw_rows(display, topic, peer_name, received, sent, send_failed)
+    else:
+        draw(display, topic, status, notice)
     print("Ready:", TOPICS[topic])
 
     while True:
@@ -81,7 +134,8 @@ def run(display, radio, peer):
             and packet.startswith(PACKET_PREFIX)
             and packet[-1] < len(NOTICES)
         ):
-            notice, _ = NOTICES[packet[-1]]
+            received = packet[-1]
+            notice, _ = NOTICES[received]
             status = "Recibido"
             print("Received:", notice)
             redraw = True
@@ -98,14 +152,25 @@ def run(display, radio, peer):
             redraw = True
         if left_event is False and left_started is not None:
             left_started = None
-            status, notice = send_notice(radio, peer, 2 * topic)
+            notice_id = 2 * topic
+            status, notice = send_notice(radio, peer, notice_id)
+            send_failed = status != "Enviado"
+            if not send_failed:
+                sent = notice_id
             redraw = True
         if right_event is False:
-            status, notice = send_notice(radio, peer, 2 * topic + 1)
+            notice_id = 2 * topic + 1
+            status, notice = send_notice(radio, peer, notice_id)
+            send_failed = status != "Enviado"
+            if not send_failed:
+                sent = notice_id
             redraw = True
 
         if redraw:
-            draw(display, topic, status, notice)
+            if peer_name:
+                draw_rows(display, topic, peer_name, received, sent, send_failed)
+            else:
+                draw(display, topic, status, notice)
         sleep_ms(10)
 
 
@@ -118,7 +183,7 @@ radio = espnow.ESPNow()
 radio.active(True)
 try:
     radio.add_peer(peer, channel=6)
-    run(display, radio, peer)
+    run(display, radio, peer, globals().get("peer_name"))
 finally:
     radio.active(False)
     station.active(False)
