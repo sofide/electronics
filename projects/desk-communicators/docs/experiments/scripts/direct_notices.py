@@ -1,6 +1,7 @@
 from binascii import unhexlify
 from machine import Pin
-from time import sleep_ms, ticks_diff, ticks_ms
+from os import urandom
+from time import sleep_ms, ticks_add, ticks_diff, ticks_ms
 
 import espnow
 import network
@@ -20,6 +21,62 @@ HOLD_MS = 650
 ALERT_PHASE_MS = 750
 ALERT_PHASES = 4
 PACKET_PREFIX = b"desk-notice:"
+PING = b"desk-ping:"
+PONG = b"desk-pong:"
+ONLINE_CHECK_MS = 600000
+RETRY_CHECK_MS = 5000
+REPLY_TIMEOUT_MS = 1000
+TOKEN_SIZE = 4
+
+
+class Presence:
+    def __init__(self, radio, peer, now):
+        self.radio = radio
+        self.peer = peer
+        self.next_probe = now
+        self.pending = None
+        self.offline = False
+        self.known_online = False
+        self.misses = 0
+
+    def send(self, packet):
+        try:
+            self.radio.send(self.peer, packet, False)
+        except OSError:
+            # A probe that could not be queued expires like any missing reply.
+            pass
+
+    def receive(self, packet, now):
+        if packet.startswith(PING) and len(packet) == len(PING) + TOKEN_SIZE:
+            self.send(PONG + packet[-TOKEN_SIZE:])
+        elif self.pending is not None and packet == PONG + self.pending:
+            self.pending = None
+            self.misses = 0
+            self.next_probe = ticks_add(now, ONLINE_CHECK_MS)
+            if self.offline or not self.known_online:
+                print("Peer online")
+            self.offline = False
+            self.known_online = True
+
+    def check_soon(self, now):
+        if self.pending is None:
+            self.next_probe = now
+
+    def update(self, now):
+        if self.pending is not None and ticks_diff(now, self.reply_deadline) >= 0:
+            self.pending = None
+            if not self.offline:
+                self.misses += 1
+                if self.misses == 2:
+                    self.offline = True
+                    print("Peer offline")
+
+        if self.pending is None and ticks_diff(now, self.next_probe) >= 0:
+            self.pending = urandom(TOKEN_SIZE)
+            self.reply_deadline = ticks_add(now, REPLY_TIMEOUT_MS)
+            self.next_probe = ticks_add(now, RETRY_CHECK_MS)
+            self.send(PING + self.pending)
+
 
 
 class Button:
@@ -111,14 +168,25 @@ def notice_background(notice_id, is_latest, failed=False):
     return lcd.color565(152, 31, 46) if is_latest else lcd.color565(77, 44, 50)
 
 
-def draw_age(display, row, age, background, foreground):
+def draw_age(display, row, age, background, foreground, compact=False):
     y = 31 + 54 * row
-    display.fill_rect(97, y, 96, 16, background)
+    left = 137 if compact else 97
+    if compact and age.startswith("Hace "):
+        age = age[5:]
+    display.fill_rect(left, y, 193 - left, 16, background)
     if age:
         display.text(font, age, 193 - 8 * len(age), y, foreground, background)
 
 
-def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed):
+def draw_peer_heading(display, peer_name, age, background, offline):
+    display.fill_rect(4, 26, 194, 22, background)
+    display.text(font, peer_name, 9, 29, lcd.WHITE, background)
+    if offline:
+        display.text(font, "Sin red", 14 + 8 * len(peer_name), 29, lcd.CYAN, background)
+    draw_age(display, 0, age, background, lcd.WHITE, compact=offline)
+
+
+def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed, offline=False):
     display.fill(lcd.BLACK)
     display.text(font, "Enviar: " + TOPICS[topic], 8, 5, lcd.CYAN, lcd.BLACK)
 
@@ -128,8 +196,11 @@ def draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, sen
         background = notice_background(notice_id, row == latest, failed)
         foreground = lcd.BLACK if failed else lcd.WHITE
         display.fill_rect(4, y, 194, 50, background)
-        display.text(font, name, 9, y + 3, foreground, background)
-        draw_age(display, row, age, background, foreground)
+        if row == 0:
+            draw_peer_heading(display, peer_name, age, background, offline)
+        else:
+            display.text(font, name, 9, y + 3, foreground, background)
+            draw_age(display, row, age, background, foreground)
         message = "Sin avisos" if notice_id is None else NOTICES[notice_id][0]
         if failed:
             display.text(font, "No se pudo enviar", 9, y + 18, foreground, background)
@@ -187,6 +258,7 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
     received = sent = None
     received_at = sent_at = latest = None
     ages = ("", "")
+    presence = Presence(radio, peer, ticks_ms()) if timed_rows else None
     send_failed = False
     alert_started = alert_phase = None
     phase_ms, phase_count = (500, 8) if readable_pulses else (ALERT_PHASE_MS, ALERT_PHASES)
@@ -204,6 +276,9 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
     while True:
         redraw = False
         sender, packet = radio.recv(0)
+        was_offline = presence is not None and presence.offline
+        if presence is not None and sender == peer:
+            presence.receive(packet, ticks_ms())
         if (
             sender == peer
             and len(packet) == len(PACKET_PREFIX) + 1
@@ -236,6 +311,8 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
             notice_id = 2 * topic
             status, notice = send_notice(radio, peer, notice_id)
             send_failed = status != "Enviado"
+            if send_failed and presence is not None:
+                presence.check_soon(ticks_ms())
             if timed_rows or not send_failed:
                 sent = notice_id
                 sent_at = ticks_ms()
@@ -245,6 +322,8 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
             notice_id = 2 * topic + 1
             status, notice = send_notice(radio, peer, notice_id)
             send_failed = status != "Enviado"
+            if send_failed and presence is not None:
+                presence.check_soon(ticks_ms())
             if timed_rows or not send_failed:
                 sent = notice_id
                 sent_at = ticks_ms()
@@ -252,9 +331,11 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
             redraw = True
 
         previous_ages = ages
-        if timed_rows:
+        if presence is not None:
             clock = ticks_ms()
+            presence.update(clock)
             ages = age_label(clock, received_at), age_label(clock, sent_at)
+        offline = presence is not None and presence.offline
 
         if alert_started is not None:
             phase = ticks_diff(now, alert_started) // phase_ms
@@ -273,20 +354,24 @@ def run(display, radio, peer, peer_name, top_gpio, flash_incoming, timed_rows, r
         if redraw:
             if timed_rows:
                 if alert_started is None:
-                    draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed)
+                    draw_timed_rows(display, topic, peer_name, received, sent, ages, latest, send_failed, offline)
             elif alert_started is not None and alert_phase % 2 == 0:
                 draw_incoming_alert(display, peer_name, received)
             elif peer_name:
                 draw_rows(display, topic, peer_name, received, sent, send_failed)
             else:
                 draw(display, topic, status, notice)
-        elif timed_rows and alert_started is None and ages != previous_ages:
-            for row, notice_id in enumerate((received, sent)):
-                if ages[row] != previous_ages[row]:
-                    failed = row == 1 and send_failed
-                    background = notice_background(notice_id, row == latest, failed)
-                    foreground = lcd.BLACK if failed else lcd.WHITE
-                    draw_age(display, row, ages[row], background, foreground)
+        elif timed_rows and alert_started is None:
+            if offline != was_offline:
+                background = notice_background(received, latest == 0)
+                draw_peer_heading(display, peer_name, ages[0], background, offline)
+            elif ages[0] != previous_ages[0]:
+                background = notice_background(received, latest == 0)
+                draw_age(display, 0, ages[0], background, lcd.WHITE, compact=offline)
+            if ages[1] != previous_ages[1]:
+                background = notice_background(sent, latest == 1, send_failed)
+                foreground = lcd.BLACK if send_failed else lcd.WHITE
+                draw_age(display, 1, ages[1], background, foreground)
         sleep_ms(10)
 
 
